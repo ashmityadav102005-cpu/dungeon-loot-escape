@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon Loot &amp; Treasure Escape</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Dungeon Loot &amp; Treasure Escape</h1>
+  <div class="bar-tools">
+    <label class="sel">Level <select id="levelSelect" aria-label="Select level"></select></label>
+    <button id="restartBtn" class="btn" type="button">Restart Level</button>
+    <ul class="legend" aria-label="Tile legend">
+      <li><span class="sw t-player">P</span>Player</li>
+      <li><span class="sw t-wall">#</span>Wall</li>
+      <li><span class="sw t-chest">C</span>Chest</li>
+      <li><span class="sw t-exit">E</span>Exit</li>
+    </ul>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-wrap" aria-label="Dungeon grid">
+    <div id="grid" class="grid" role="grid"></div>
+    <p class="hint">Move with arrow keys or WASD. Step on a chest to loot it, then reach the exit before your moves run out.</p>
+  </section>
+
+  <aside class="side">
+    <section class="panel" id="hud" aria-label="Status">
+      <h2 id="hudLevel">Level</h2>
+      <div class="stats">
+        <div><span class="k">Moves left</span><strong id="hudMoves">0</strong></div>
+        <div><span class="k">Score</span><strong id="hudScore">0</strong></div>
+      </div>
+      <div class="k">Backpack <span id="hudWeight" class="wt">0 / 0 kg</span></div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><div id="meterFill"></div></div>
+      <h3>Collected items</h3>
+      <ul id="hudItems" class="items"></ul>
+    </section>
+
+    <section class="panel chest" id="chestPanel" hidden aria-live="polite">
+      <h2>You found a chest</h2>
+      <dl class="facts">
+        <dt>Item</dt><dd id="cName"></dd>
+        <dt>Type</dt><dd id="cType"></dd>
+        <dt>Weight</dt><dd id="cWeight"></dd>
+        <dt>Value</dt><dd id="cValue"></dd>
+        <dt>Room left</dt><dd id="cRoom"></dd>
+      </dl>
+      <div id="scoopBox" class="scoop" hidden>
+        <label for="scoopInput">Scoop amount in kg (up to <b id="scoopMax"></b>)</label>
+        <div class="scoop-row">
+          <input id="scoopInput" type="number" min="0.1" max="1" step="0.5" value="1" inputmode="decimal">
+          <button id="scoopBtn" class="btn" type="button">Scoop</button>
+          <button id="scoopMaxBtn" class="btn" type="button">Scoop Max</button>
+        </div>
+        <small id="scoopVal" class="note"></small>
+      </div>
+      <div class="actions">
+        <button id="takeBtn" class="btn primary" type="button">Take Full</button>
+        <button id="skipBtn" class="btn ghost" type="button">Skip</button>
+      </div>
+      <p id="cNote" class="note"></p>
+    </section>
+  </aside>
+</main>
+
+<div id="endOverlay" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <h2 id="endTitle">Run complete</h2>
+    <p id="endReason" class="note"></p>
+    <div class="cmp">
+      <div class="card"><span class="k">Your score</span><strong id="rPlayer">0</strong><small id="rPlayerItems"></small></div>
+      <div class="card"><span class="k">Greedy <em class="badge">O(n log n)</em></span><strong id="rGreedy">-</strong><small id="rGreedyNote"></small></div>
+      <div class="card best"><span class="k">DP optimal <em class="badge">O(n &times; W)</em></span><strong id="rDP">-</strong><small id="rDPNote"></small></div>
+    </div>
+    <p id="rVerdict" class="verdict"></p>
+    <div class="takeaway">
+      <h3>DAA takeaway</h3>
+      <p>Greedy sorts items by value/weight ratio. That is provably optimal for <b>divisible</b> items (Fractional Knapsack), but on <b>whole</b> items it can fill the bag with a "good ratio" item and leave no room for a better combination.</p>
+      <p>0/1 Knapsack DP tries every capacity from 0 to W for every item, so it avoids that trap and always finds the best whole-item set, at the cost of an O(n &times; W) table.</p>
+    </div>
+    <div class="actions">
+      <button id="endRestart" class="btn" type="button">Restart Level</button>
+      <button id="endNext" class="btn primary" type="button">Next Level</button>
+    </div>
+  </div>
+</div>
+
+<script src="levels.js"></script>
+<script src="greedy.js"></script>
+<script src="dp.js"></script>
+<script src="grid.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
