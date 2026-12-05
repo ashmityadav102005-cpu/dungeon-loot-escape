@@ -1,66 +1,98 @@
 (function () {
   window.solveGreedy = function (items, maxCapacity) {
-    if (!Array.isArray(items) || maxCapacity < 0) {
-      throw new Error("Invalid input");
+
+    // Validate input
+    if (!Array.isArray(items)) {
+      throw new Error("Items must be an array");
     }
 
-    const sorted = [...items].sort(
-      (a, b) => (b.value / b.weight) - (a.value / a.weight)
+    if (
+      typeof maxCapacity !== "number" ||
+      !Number.isFinite(maxCapacity) ||
+      maxCapacity < 0
+    ) {
+      throw new Error("Invalid maxCapacity");
+    }
+
+    // Validate every item BEFORE calculating ratios
+    for (const item of items) {
+      if (
+        !item ||
+        !["WHOLE", "DIVISIBLE"].includes(item.type) ||
+        typeof item.weight !== "number" ||
+        !Number.isFinite(item.weight) ||
+        item.weight <= 0 ||
+        typeof item.value !== "number" ||
+        !Number.isFinite(item.value) ||
+        item.value < 0
+      ) {
+        throw new Error("Invalid item data");
+      }
+    }
+
+    // Sort by value-to-weight ratio
+    const sortedItems = [...items].sort(
+      (a, b) =>
+        (b.value / b.weight) - (a.value / a.weight)
     );
 
-    let remaining = maxCapacity;
+    let remainingCapacity = maxCapacity;
     let totalValue = 0;
-    let totalWeight = 0;
-    const selectedItems = [];
 
-    for (const item of sorted) {
-      if (!["WHOLE", "DIVISIBLE"].includes(item.type)) {
-        throw new Error("Invalid item type");
-      }
+    const pickedItems = [];
 
-      if (item.weight <= 0 || item.value < 0) {
-        throw new Error("Invalid item");
-      }
+    for (const item of sortedItems) {
 
-      if (remaining <= 0) break;
+      if (remainingCapacity <= 0) break;
+
+      let fraction = 0;
+      let takenWeight = 0;
+      let takenValue = 0;
 
       if (item.type === "WHOLE") {
-        if (item.weight <= remaining) {
-          selectedItems.push({
-            ...item,
-            selectedWeight: item.weight,
-            selectedValue: item.value,
-            fraction: 1
-          });
 
-          remaining -= item.weight;
-          totalWeight += item.weight;
-          totalValue += item.value;
+        if (item.weight > remainingCapacity) {
+          continue;
         }
-      } else {
-        const fraction = Math.min(1, remaining / item.weight);
-        const weight = item.weight * fraction;
-        const value = item.value * fraction;
 
-        selectedItems.push({
-          ...item,
-          selectedWeight: weight,
-          selectedValue: value,
-          fraction
+        fraction = 1;
+        takenWeight = item.weight;
+        takenValue = item.value;
+
+      } else if (item.type === "DIVISIBLE") {
+
+        fraction = Math.min(
+          1,
+          remainingCapacity / item.weight
+        );
+
+        takenWeight = item.weight * fraction;
+        takenValue = item.value * fraction;
+      }
+
+      if (fraction > 0) {
+
+        pickedItems.push({
+          id: item.id,
+          name: item.name,
+          weight: item.weight,
+          value: item.value,
+          type: item.type,
+          fraction: Number(fraction.toFixed(4)),
+          takenWeight: Number(takenWeight.toFixed(4)),
+          takenValue: Number(takenValue.toFixed(4))
         });
 
-        remaining -= weight;
-        totalWeight += weight;
-        totalValue += value;
+        remainingCapacity -= takenWeight;
+        totalValue += takenValue;
       }
     }
 
     return {
-      algorithm: "Greedy",
-      totalWeight,
-      totalValue,
-      remainingCapacity: remaining,
-      selectedItems
+      score: Number(totalValue.toFixed(2)),
+      pickedItems,
+      timeComplexity: "O(n log n)",
+      spaceComplexity: "O(1)"
     };
   };
 })();
